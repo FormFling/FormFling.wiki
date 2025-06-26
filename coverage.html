@@ -1,0 +1,1031 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>config: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">formfling/internal/config/config.go (91.3%)</option>
+				
+				<option value="file1">formfling/internal/handlers/health.go (100.0%)</option>
+				
+				<option value="file2">formfling/internal/handlers/status.go (0.0%)</option>
+				
+				<option value="file3">formfling/internal/handlers/submit.go (82.1%)</option>
+				
+				<option value="file4">formfling/internal/handlers/testform.go (0.0%)</option>
+				
+				<option value="file5">formfling/internal/middleware/cors.go (100.0%)</option>
+				
+				<option value="file6">formfling/internal/services/email.go (0.0%)</option>
+				
+				<option value="file7">formfling/internal/services/recaptcha.go (0.0%)</option>
+				
+				<option value="file8">formfling/internal/utils/validation.go (100.0%)</option>
+				
+				<option value="file9">formfling/main.go (0.0%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">package config
+
+import (
+        "os"
+        "strconv"
+        "strings"
+)
+
+type Config struct {
+        Timezone           string
+        Port               string
+        SMTPHost           string
+        SMTPPort           int
+        SMTPUsername       string
+        SMTPPassword       string
+        FromEmail          string
+        FromName           string
+        ToEmail            string
+        ToName             string
+        AllowedOrigins     []string
+        FormTitle          string
+        EmailTemplate      string
+        StatusTemplate     string
+        TestFormTemplate   string
+        EnableTestForm     bool
+        RecaptchaEnabled   bool
+        RecaptchaSiteKey   string
+        RecaptchaSecretKey string
+        RecaptchaMinScore  float64
+        RecaptchaAction    string
+}
+
+func Load() *Config <span class="cov8" title="1">{
+        config := &amp;Config{
+                Timezone:           getEnv("TZ", "UTC"),
+                Port:               getEnv("PORT", "8080"),
+                SMTPHost:           getEnv("SMTP_HOST", "smtp.gmail.com"),
+                SMTPPort:           getEnvAsInt("SMTP_PORT", 587),
+                SMTPUsername:       getEnv("SMTP_USERNAME", ""),
+                SMTPPassword:       getEnv("SMTP_PASSWORD", ""),
+                FromEmail:          getEnv("FROM_EMAIL", ""),
+                FromName:           getEnv("FROM_NAME", "FormFling"),
+                ToEmail:            getEnv("TO_EMAIL", ""),
+                ToName:             getEnv("TO_NAME", ""),
+                FormTitle:          getEnv("FORM_TITLE", "Contact Me"),
+                EmailTemplate:      getEnv("EMAIL_TEMPLATE", "./web/templates/email_template.html"),
+                StatusTemplate:     getEnv("STATUS_TEMPLATE", "./web/templates/status_template.html"),
+                TestFormTemplate:   getEnv("TEST_FORM_TEMPLATE", "./web/templates/test_form_template.html"),
+                EnableTestForm:     getEnvAsBool("ENABLE_TEST_FORM", false),
+                RecaptchaSiteKey:   getEnv("RECAPTCHA_SITE_KEY", ""),
+                RecaptchaSecretKey: getEnv("RECAPTCHA_SECRET_KEY", ""),
+                RecaptchaMinScore:  getEnvAsFloat("RECAPTCHA_MIN_SCORE", 0.5),
+                RecaptchaAction:    getEnv("RECAPTCHA_ACTION", "submit"),
+        }
+
+        // Enable reCAPTCHA if secret key is provided
+        config.RecaptchaEnabled = config.RecaptchaSecretKey != ""
+
+        // Parse allowed origins
+        allowedOriginsStr := getEnv("ALLOWED_ORIGINS", "*")
+        if allowedOriginsStr != "*" &amp;&amp; allowedOriginsStr != "" </span><span class="cov8" title="1">{
+                config.AllowedOrigins = strings.Split(allowedOriginsStr, ",")
+                for i := range config.AllowedOrigins </span><span class="cov8" title="1">{
+                        config.AllowedOrigins[i] = strings.TrimSpace(config.AllowedOrigins[i])
+                }</span>
+        }
+
+        <span class="cov8" title="1">return config</span>
+}
+
+func getEnv(key, defaultValue string) string <span class="cov8" title="1">{
+        if value := os.Getenv(key); value != "" </span><span class="cov8" title="1">{
+                return value
+        }</span>
+        <span class="cov8" title="1">return defaultValue</span>
+}
+
+func getEnvAsInt(key string, defaultValue int) int <span class="cov8" title="1">{
+        if value := os.Getenv(key); value != "" </span><span class="cov8" title="1">{
+                if intVal, err := strconv.Atoi(value); err == nil </span><span class="cov8" title="1">{
+                        return intVal
+                }</span>
+        }
+        <span class="cov8" title="1">return defaultValue</span>
+}
+
+func getEnvAsFloat(key string, defaultValue float64) float64 <span class="cov8" title="1">{
+        if value := os.Getenv(key); value != "" </span><span class="cov8" title="1">{
+                if floatVal, err := strconv.ParseFloat(value, 64); err == nil </span><span class="cov8" title="1">{
+                        return floatVal
+                }</span>
+        }
+        <span class="cov8" title="1">return defaultValue</span>
+}
+
+func getEnvAsBool(key string, defaultValue bool) bool <span class="cov8" title="1">{
+        if value := os.Getenv(key); value != "" </span><span class="cov0" title="0">{
+                if boolVal, err := strconv.ParseBool(value); err == nil </span><span class="cov0" title="0">{
+                        return boolVal
+                }</span>
+        }
+        <span class="cov8" title="1">return defaultValue</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">package handlers
+
+import (
+        "encoding/json"
+        "net/http"
+
+        "formfling/internal/models"
+)
+
+type HealthHandler struct{}
+
+func NewHealthHandler() *HealthHandler <span class="cov8" title="1">{
+        return &amp;HealthHandler{}
+}</span>
+
+func (h *HealthHandler) Handle(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        w.Header().Set("Content-Type", "application/json")
+        response := models.Response{Status: "ok"}
+        json.NewEncoder(w).Encode(response)
+}</span>
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">package handlers
+
+import (
+        "html/template"
+        "log"
+        "net/http"
+        "net/url"
+
+        "formfling/internal/config"
+)
+
+type StatusHandler struct {
+        config         *config.Config
+        statusTemplate *template.Template
+}
+
+func NewStatusHandler(cfg *config.Config) *StatusHandler <span class="cov0" title="0">{
+        statusTemplate, err := template.ParseFiles(cfg.StatusTemplate)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal("Error loading status template:", err)
+        }</span>
+
+        <span class="cov0" title="0">return &amp;StatusHandler{
+                config:         cfg,
+                statusTemplate: statusTemplate,
+        }</span>
+}
+
+type StatusPageData struct {
+        Status      string
+        FormTitle   string
+        Message     string
+        RedirectURL string
+}
+
+func (h *StatusHandler) Handle(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+        status := r.URL.Query().Get("type")
+        if status == "" </span><span class="cov0" title="0">{
+                status = "success" // default
+        }</span>
+
+        <span class="cov0" title="0">var message string
+        if status == "success" </span><span class="cov0" title="0">{
+                message = "Your message has been sent successfully!"
+        }</span> else<span class="cov0" title="0"> {
+                message = "There was an error sending your message. Please try again."
+        }</span>
+
+        // Get redirect URL from referer or query parameter
+        <span class="cov0" title="0">redirectURL := r.URL.Query().Get("redirect")
+        if redirectURL == "" </span><span class="cov0" title="0">{
+                // Try to get referer, but clean it of status parameters
+                if referer := r.Header.Get("Referer"); referer != "" </span><span class="cov0" title="0">{
+                        // Remove formfling_status parameter from referer
+                        if u, err := url.Parse(referer); err == nil </span><span class="cov0" title="0">{
+                                query := u.Query()
+                                query.Del("formfling_status")
+                                u.RawQuery = query.Encode()
+                                redirectURL = u.String()
+                        }</span>
+                }
+        }
+
+        <span class="cov0" title="0">data := StatusPageData{
+                Status:      status,
+                FormTitle:   h.config.FormTitle,
+                Message:     message,
+                RedirectURL: redirectURL,
+        }
+
+        if err := h.statusTemplate.Execute(w, data); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "Error rendering status page", http.StatusInternalServerError)
+                return
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">package handlers
+
+import (
+        "encoding/json"
+        "fmt"
+        "io"
+        "log"
+        "net"
+        "net/http"
+        "net/url"
+        "strings"
+
+        "formfling/internal/config"
+        "formfling/internal/models"
+        "formfling/internal/services"
+        "formfling/internal/utils"
+)
+
+type SubmitHandler struct {
+        config           *config.Config
+        emailService     services.EmailSender
+        recaptchaService *services.RecaptchaService
+}
+
+func NewSubmitHandler(cfg *config.Config, emailService services.EmailSender, recaptchaService *services.RecaptchaService) *SubmitHandler <span class="cov8" title="1">{
+        return &amp;SubmitHandler{
+                config:           cfg,
+                emailService:     emailService,
+                recaptchaService: recaptchaService,
+        }
+}</span>
+
+func (h *SubmitHandler) Handle(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        if r.Method != http.MethodPost </span><span class="cov8" title="1">{
+                h.handleError(w, r, "must be a post", http.StatusMethodNotAllowed)
+                return
+        }</span>
+
+        <span class="cov8" title="1">var formData models.FormData
+        var err error
+
+        // Parse data based on content type
+        contentType := r.Header.Get("Content-Type")
+        if strings.Contains(contentType, "application/json") </span><span class="cov8" title="1">{
+                // Parse JSON request body
+                formData, err = h.parseJSONRequest(r)
+                if err != nil </span><span class="cov8" title="1">{
+                        h.handleError(w, r, "failed to parse JSON", http.StatusBadRequest)
+                        return
+                }</span>
+        } else<span class="cov8" title="1"> {
+                // Parse form data (default)
+                if err := r.ParseForm(); err != nil </span><span class="cov8" title="1">{
+                        h.handleError(w, r, "failed to parse form", http.StatusBadRequest)
+                        return
+                }</span>
+                <span class="cov8" title="1">formData = models.FormData{
+                        Name:              utils.CleanString(r.FormValue("name")),
+                        Email:             utils.CleanString(r.FormValue("email")),
+                        Subject:           utils.CleanString(r.FormValue("subject")),
+                        Message:           utils.CleanString(r.FormValue("message")),
+                        Phone:             utils.CleanString(r.FormValue("phone")),
+                        Website:           utils.CleanString(r.FormValue("website")),
+                        RecaptchaResponse: r.FormValue("g-recaptcha-response"), // Don't clean the token
+                }</span>
+        }
+
+        // Verify reCAPTCHA if enabled
+        <span class="cov8" title="1">if h.config.RecaptchaEnabled </span><span class="cov0" title="0">{
+                remoteIP := h.getClientIP(r)
+                if err := h.recaptchaService.VerifyToken(formData.RecaptchaResponse, remoteIP); err != nil </span><span class="cov0" title="0">{
+                        log.Printf("reCAPTCHA verification failed: %v", err)
+                        h.handleError(w, r, "reCAPTCHA verification failed", http.StatusBadRequest)
+                        return
+                }</span>
+        }
+
+        // Validate form
+        <span class="cov8" title="1">if err := utils.ValidateForm(formData); err != nil </span><span class="cov8" title="1">{
+                h.handleError(w, r, "server rejected", http.StatusBadRequest)
+                return
+        }</span>
+
+        // Get origin for email
+        <span class="cov8" title="1">origin := r.Header.Get("Origin")
+        if origin == "" </span><span class="cov8" title="1">{
+                origin = r.Header.Get("Referer")
+        }</span>
+
+        // Send email
+        <span class="cov8" title="1">if err := h.emailService.SendEmail(formData, origin); err != nil </span><span class="cov8" title="1">{
+                log.Printf("Error sending email: %v", err)
+                h.handleError(w, r, "failed to send email", http.StatusInternalServerError)
+                return
+        }</span>
+
+        <span class="cov8" title="1">h.handleSuccess(w, r)</span>
+}
+
+func (h *SubmitHandler) parseJSONRequest(r *http.Request) (models.FormData, error) <span class="cov8" title="1">{
+        var formData models.FormData
+
+        // Read the request body
+        body, err := io.ReadAll(r.Body)
+        if err != nil </span><span class="cov0" title="0">{
+                return formData, fmt.Errorf("failed to read request body: %v", err)
+        }</span>
+        <span class="cov8" title="1">defer r.Body.Close()
+
+        // Parse JSON
+        if err := json.Unmarshal(body, &amp;formData); err != nil </span><span class="cov8" title="1">{
+                return formData, fmt.Errorf("failed to unmarshal JSON: %v", err)
+        }</span>
+
+        // Clean the data (but not the reCAPTCHA token)
+        <span class="cov8" title="1">formData.Name = utils.CleanString(formData.Name)
+        formData.Email = utils.CleanString(formData.Email)
+        formData.Subject = utils.CleanString(formData.Subject)
+        formData.Message = utils.CleanString(formData.Message)
+        formData.Phone = utils.CleanString(formData.Phone)
+        formData.Website = utils.CleanString(formData.Website)
+
+        return formData, nil</span>
+}
+
+func (h *SubmitHandler) getClientIP(r *http.Request) string <span class="cov0" title="0">{
+        // Check for X-Forwarded-For header (common in reverse proxy setups)
+        if forwarded := r.Header.Get("X-Forwarded-For"); forwarded != "" </span><span class="cov0" title="0">{
+                // X-Forwarded-For can contain multiple IPs, take the first one
+                if ips := strings.Split(forwarded, ","); len(ips) &gt; 0 </span><span class="cov0" title="0">{
+                        return strings.TrimSpace(ips[0])
+                }</span>
+        }
+
+        // Check for X-Real-IP header
+        <span class="cov0" title="0">if realIP := r.Header.Get("X-Real-IP"); realIP != "" </span><span class="cov0" title="0">{
+                return realIP
+        }</span>
+
+        // Fall back to RemoteAddr
+        <span class="cov0" title="0">if ip, _, err := net.SplitHostPort(r.RemoteAddr); err == nil </span><span class="cov0" title="0">{
+                return ip
+        }</span>
+
+        <span class="cov0" title="0">return r.RemoteAddr</span>
+}
+
+func (h *SubmitHandler) handleSuccess(w http.ResponseWriter, r *http.Request) <span class="cov8" title="1">{
+        // Check if this is an AJAX request (API mode)
+        if h.isAjaxRequest(r) </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                response := models.Response{Status: "message sent"}
+                json.NewEncoder(w).Encode(response)
+                return
+        }</span>
+
+        // Handle form submission with redirect
+        <span class="cov8" title="1">redirectURL := h.getRedirectURL(r, "success")
+        http.Redirect(w, r, redirectURL, http.StatusSeeOther)</span>
+}
+
+func (h *SubmitHandler) handleError(w http.ResponseWriter, r *http.Request, errorMsg string, statusCode int) <span class="cov8" title="1">{
+        // Check if this is an AJAX request (API mode)
+        if h.isAjaxRequest(r) </span><span class="cov8" title="1">{
+                w.Header().Set("Content-Type", "application/json")
+                w.WriteHeader(statusCode)
+                response := models.Response{Status: "error", Error: errorMsg}
+                json.NewEncoder(w).Encode(response)
+                return
+        }</span>
+
+        // Handle form submission with redirect to error page
+        <span class="cov8" title="1">redirectURL := h.getRedirectURL(r, "error")
+        http.Redirect(w, r, redirectURL, http.StatusSeeOther)</span>
+}
+
+func (h *SubmitHandler) isAjaxRequest(r *http.Request) bool <span class="cov8" title="1">{
+        // Check for common AJAX indicators
+        return r.Header.Get("X-Requested-With") == "XMLHttpRequest" ||
+                r.Header.Get("Content-Type") == "application/json" ||
+                strings.Contains(r.Header.Get("Accept"), "application/json")
+}</span>
+
+func (h *SubmitHandler) getRedirectURL(r *http.Request, status string) string <span class="cov8" title="1">{
+        // Only use explicit redirect URL from form data
+        if redirectURL := r.FormValue("_redirect"); redirectURL != "" </span><span class="cov8" title="1">{
+                // Add status parameter to the explicit redirect
+                return h.addStatusParam(redirectURL, status)
+        }</span>
+
+        // Always redirect to status page, pass referer as redirect parameter for the "Go Back" functionality
+        <span class="cov8" title="1">referer := r.Header.Get("Referer")
+        if referer != "" </span><span class="cov8" title="1">{
+                // Pass the referer as redirect parameter so status page can redirect back
+                return fmt.Sprintf("/status?type=%s&amp;redirect=%s", status, url.QueryEscape(referer))
+        }</span>
+
+        // If no referer, just redirect to status page
+        <span class="cov8" title="1">return fmt.Sprintf("/status?type=%s", status)</span>
+}
+
+func (h *SubmitHandler) addStatusParam(baseURL, status string) string <span class="cov8" title="1">{
+        parsedURL, err := url.Parse(baseURL)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Sprintf("/status?type=%s", status)
+        }</span>
+
+        // Add or update the status parameter
+        <span class="cov8" title="1">query := parsedURL.Query()
+        query.Set("formfling_status", status)
+        parsedURL.RawQuery = query.Encode()
+
+        return parsedURL.String()</span>
+}
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">package handlers
+
+import (
+        "html/template"
+        "log"
+        "net/http"
+
+        "formfling/internal/config"
+)
+
+type TestFormHandler struct {
+        config           *config.Config
+        testFormTemplate *template.Template
+}
+
+func NewTestFormHandler(cfg *config.Config) *TestFormHandler <span class="cov0" title="0">{
+        testFormTemplate, err := template.ParseFiles(cfg.TestFormTemplate)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal("Error loading status template:", err)
+        }</span>
+
+        <span class="cov0" title="0">return &amp;TestFormHandler{
+                config:           cfg,
+                testFormTemplate: testFormTemplate,
+        }</span>
+}
+
+type TestFormData struct {
+        SiteKey string
+}
+
+func (h *TestFormHandler) Handle(w http.ResponseWriter, r *http.Request) <span class="cov0" title="0">{
+        w.Header().Set("Content-Type", "text/html; charset=utf-8")
+
+        data := TestFormData{
+                SiteKey: h.config.RecaptchaSiteKey,
+        }
+
+        if err := h.testFormTemplate.Execute(w, data); err != nil </span><span class="cov0" title="0">{
+                http.Error(w, "Error rendering status page", http.StatusInternalServerError)
+                return
+        }</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">package middleware
+
+import (
+        "net/http"
+
+        "formfling/internal/config"
+)
+
+func CORS(cfg *config.Config) func(http.Handler) http.Handler <span class="cov8" title="1">{
+        return func(next http.Handler) http.Handler </span><span class="cov8" title="1">{
+                return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) </span><span class="cov8" title="1">{
+                        origin := r.Header.Get("Origin")
+
+                        // Check if origin is allowed (skip check if ALLOWED_ORIGINS is "*" or empty)
+                        if len(cfg.AllowedOrigins) &gt; 0 </span><span class="cov8" title="1">{
+                                allowed := false
+                                for _, allowedOrigin := range cfg.AllowedOrigins </span><span class="cov8" title="1">{
+                                        if origin == allowedOrigin </span><span class="cov8" title="1">{
+                                                allowed = true
+                                                break</span>
+                                        }
+                                }
+                                <span class="cov8" title="1">if !allowed &amp;&amp; origin != "" </span><span class="cov8" title="1">{
+                                        http.Error(w, "Origin not allowed", http.StatusForbidden)
+                                        return
+                                }</span>
+                        }
+
+                        // Set CORS headers - allow all origins if no restrictions
+                        <span class="cov8" title="1">if len(cfg.AllowedOrigins) == 0 </span><span class="cov8" title="1">{
+                                w.Header().Set("Access-Control-Allow-Origin", "*")
+                        }</span> else<span class="cov8" title="1"> if origin != "" </span><span class="cov8" title="1">{
+                                w.Header().Set("Access-Control-Allow-Origin", origin)
+                        }</span>
+
+                        <span class="cov8" title="1">w.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS")
+                        w.Header().Set("Access-Control-Allow-Headers", "Content-Type")
+
+                        if r.Method == "OPTIONS" </span><span class="cov8" title="1">{
+                                w.WriteHeader(http.StatusOK)
+                                return
+                        }</span>
+
+                        <span class="cov8" title="1">next.ServeHTTP(w, r)</span>
+                })
+        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">package services
+
+import (
+        "bytes"
+        "crypto/tls"
+        "fmt"
+        "html/template"
+        "log"
+        "net/smtp"
+        "time"
+
+        "formfling/internal/config"
+        "formfling/internal/models"
+)
+
+type EmailService struct {
+        config        *config.Config
+        emailTemplate *template.Template
+}
+
+func NewEmailService(cfg *config.Config) *EmailService <span class="cov0" title="0">{
+        // Load email template
+        emailTemplate, err := template.ParseFiles(cfg.EmailTemplate)
+        if err != nil </span><span class="cov0" title="0">{
+                log.Fatal("Error loading email template:", err)
+        }</span>
+
+        <span class="cov0" title="0">return &amp;EmailService{
+                config:        cfg,
+                emailTemplate: emailTemplate,
+        }</span>
+}
+
+// getLocalTime returns the current time in the timezone set by TZ environment variable
+func (s *EmailService) getLocalTime(cfg *config.Config) time.Time <span class="cov0" title="0">{
+        now := time.Now()
+
+        // Try to load the location from TZ
+        if loc, err := time.LoadLocation(cfg.Timezone); err == nil </span><span class="cov0" title="0">{
+                return now.In(loc)
+        }</span> else<span class="cov0" title="0"> {
+                log.Printf("Warning: Failed to load timezone '%s': %v. Using system local time.", cfg.Timezone, err)
+        }</span>
+
+        // Fall back to system local time
+        <span class="cov0" title="0">return now</span>
+}
+
+func (s *EmailService) SendEmail(formData models.FormData, origin string) error <span class="cov0" title="0">{
+        now := s.getLocalTime(s.config)
+        templateData := models.EmailTemplateData{
+                FormData:      formData,
+                SubmittedTime: now.Format("03:04 PM"),
+                SubmittedDate: now.Format("02 January 2006"),
+                Origin:        origin,
+        }
+
+        var emailBody bytes.Buffer
+        if err := s.emailTemplate.Execute(&amp;emailBody, templateData); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("error executing email template: %v", err)
+        }</span>
+
+        // Set up authentication information
+        <span class="cov0" title="0">auth := smtp.PlainAuth("", s.config.SMTPUsername, s.config.SMTPPassword, s.config.SMTPHost)
+
+        // Create message
+        subject := fmt.Sprintf("New submission from %s", s.config.FormTitle)
+        mime := "MIME-version: 1.0;\nContent-Type: text/html; charset=\"UTF-8\";\n\n"
+
+        msg := fmt.Sprintf("From: %s &lt;%s&gt;\r\n", s.config.FromName, s.config.FromEmail)
+        msg += fmt.Sprintf("To: %s &lt;%s&gt;\r\n", s.config.ToName, s.config.ToEmail)
+        msg += fmt.Sprintf("Subject: %s\r\n", subject)
+        msg += mime
+        msg += emailBody.String()
+
+        // Connect to server and send email
+        addr := fmt.Sprintf("%s:%d", s.config.SMTPHost, s.config.SMTPPort)
+
+        // Handle different SMTP configurations
+        if s.config.SMTPPort == 465 </span><span class="cov0" title="0">{
+                // SSL/TLS connection for port 465
+                return s.sendEmailSSL(addr, auth, msg)
+        }</span> else<span class="cov0" title="0"> {
+                // STARTTLS connection for port 587 (and others)
+                return s.sendEmailSTARTTLS(addr, auth, msg)
+        }</span>
+}
+
+func (s *EmailService) sendEmailSSL(addr string, auth smtp.Auth, msg string) error <span class="cov0" title="0">{
+        conn, err := tls.Dial("tcp", addr, &amp;tls.Config{
+                ServerName: s.config.SMTPHost,
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to connect to SMTP server: %v", err)
+        }</span>
+        <span class="cov0" title="0">defer conn.Close()
+
+        client, err := smtp.NewClient(conn, s.config.SMTPHost)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to create SMTP client: %v", err)
+        }</span>
+        <span class="cov0" title="0">defer client.Quit()
+
+        // Authenticate
+        if err := client.Auth(auth); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to authenticate: %v", err)
+        }</span>
+
+        // Send email
+        <span class="cov0" title="0">return s.sendEmailData(client, msg)</span>
+}
+
+func (s *EmailService) sendEmailSTARTTLS(addr string, auth smtp.Auth, msg string) error <span class="cov0" title="0">{
+        conn, err := smtp.Dial(addr)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to connect to SMTP server: %v", err)
+        }</span>
+        <span class="cov0" title="0">defer conn.Quit()
+
+        // Start TLS if available
+        if ok, _ := conn.Extension("STARTTLS"); ok </span><span class="cov0" title="0">{
+                tlsConfig := &amp;tls.Config{
+                        ServerName: s.config.SMTPHost,
+                }
+                if err := conn.StartTLS(tlsConfig); err != nil </span><span class="cov0" title="0">{
+                        return fmt.Errorf("failed to start TLS: %v", err)
+                }</span>
+        }
+
+        // Authenticate
+        <span class="cov0" title="0">if err := conn.Auth(auth); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to authenticate: %v", err)
+        }</span>
+
+        // Send email
+        <span class="cov0" title="0">return s.sendEmailData(conn, msg)</span>
+}
+
+func (s *EmailService) sendEmailData(client *smtp.Client, msg string) error <span class="cov0" title="0">{
+        // Set sender and recipient
+        if err := client.Mail(s.config.FromEmail); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to set sender: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">if err := client.Rcpt(s.config.ToEmail); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to set recipient: %v", err)
+        }</span>
+
+        // Send email body
+        <span class="cov0" title="0">writer, err := client.Data()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to get data writer: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">_, err = writer.Write([]byte(msg))
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to write email data: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">err = writer.Close()
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to close email writer: %v", err)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">package services
+
+import (
+        "encoding/json"
+        "fmt"
+        "net/http"
+        "net/url"
+        "strconv"
+        "strings"
+        "time"
+
+        "formfling/internal/config"
+)
+
+// RecaptchaResponse represents the response from Google's reCAPTCHA verify API
+type RecaptchaResponse struct {
+        Success     bool      `json:"success"`
+        Score       float64   `json:"score"`
+        Action      string    `json:"action"`
+        ChallengeTS time.Time `json:"challenge_ts"`
+        Hostname    string    `json:"hostname"`
+        ErrorCodes  []string  `json:"error-codes"`
+}
+
+// RecaptchaService handles reCAPTCHA v3 verification
+type RecaptchaService struct {
+        config *config.Config
+        client *http.Client
+}
+
+// NewRecaptchaService creates a new reCAPTCHA verification service
+func NewRecaptchaService(cfg *config.Config) *RecaptchaService <span class="cov0" title="0">{
+        return &amp;RecaptchaService{
+                config: cfg,
+                client: &amp;http.Client{
+                        Timeout: 10 * time.Second,
+                },
+        }
+}</span>
+
+// VerifyToken verifies a reCAPTCHA v3 token with Google's API
+func (rs *RecaptchaService) VerifyToken(token, remoteIP string) error <span class="cov0" title="0">{
+        if !rs.config.RecaptchaEnabled </span><span class="cov0" title="0">{
+                return nil // reCAPTCHA is disabled, skip verification
+        }</span>
+
+        <span class="cov0" title="0">if strings.TrimSpace(token) == "" </span><span class="cov0" title="0">{
+                return fmt.Errorf("reCAPTCHA token is required")
+        }</span>
+
+        // Prepare the verification request
+        <span class="cov0" title="0">data := url.Values{
+                "secret":   {rs.config.RecaptchaSecretKey},
+                "response": {token},
+        }
+
+        // Add remote IP if provided (optional but recommended)
+        if remoteIP != "" </span><span class="cov0" title="0">{
+                data.Set("remoteip", remoteIP)
+        }</span>
+
+        // Make request to Google's verify API
+        <span class="cov0" title="0">resp, err := rs.client.PostForm("https://www.google.com/recaptcha/api/siteverify", data)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to verify reCAPTCHA: %v", err)
+        }</span>
+        <span class="cov0" title="0">defer resp.Body.Close()
+
+        // Parse the response
+        var recaptchaResp RecaptchaResponse
+        if err := json.NewDecoder(resp.Body).Decode(&amp;recaptchaResp); err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to parse reCAPTCHA response: %v", err)
+        }</span>
+
+        // Check if verification was successful
+        <span class="cov0" title="0">if !recaptchaResp.Success </span><span class="cov0" title="0">{
+                errorMsg := "reCAPTCHA verification failed"
+                if len(recaptchaResp.ErrorCodes) &gt; 0 </span><span class="cov0" title="0">{
+                        errorMsg += ": " + strings.Join(recaptchaResp.ErrorCodes, ", ")
+                }</span>
+                <span class="cov0" title="0">return fmt.Errorf(errorMsg)</span>
+        }
+
+        // Check the score (v3 specific)
+        <span class="cov0" title="0">if recaptchaResp.Score &lt; rs.config.RecaptchaMinScore </span><span class="cov0" title="0">{
+                return fmt.Errorf("reCAPTCHA score too low: %s (minimum: %s)",
+                        formatScore(recaptchaResp.Score),
+                        formatScore(rs.config.RecaptchaMinScore))
+        }</span>
+
+        // Check the action if configured
+        <span class="cov0" title="0">if rs.config.RecaptchaAction != "" &amp;&amp; recaptchaResp.Action != rs.config.RecaptchaAction </span><span class="cov0" title="0">{
+                return fmt.Errorf("reCAPTCHA action mismatch: expected %s, got %s",
+                        rs.config.RecaptchaAction, recaptchaResp.Action)
+        }</span>
+
+        <span class="cov0" title="0">return nil</span> // Verification successful
+}
+
+// formatScore formats a float64 score for display
+func formatScore(score float64) string <span class="cov0" title="0">{
+        return strconv.FormatFloat(score, 'f', 2, 64)
+}</span>
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">package utils
+
+import (
+        "fmt"
+        "regexp"
+        "strings"
+
+        "formfling/internal/models"
+)
+
+func CleanString(input string) string <span class="cov8" title="1">{
+        // Remove potentially dangerous content
+        bad := []string{
+                "content-type",
+                "bcc:",
+                "to:",
+                "cc:",
+                "href",
+        }
+
+        result := input
+        for _, badWord := range bad </span><span class="cov8" title="1">{
+                result = strings.ReplaceAll(strings.ToLower(result), badWord, "")
+        }</span>
+
+        <span class="cov8" title="1">return strings.TrimSpace(result)</span>
+}
+
+func ValidateEmail(email string) bool <span class="cov8" title="1">{
+        // RFC 5322 compliant email regex (simplified)
+        emailRegex := regexp.MustCompile(`^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$`)
+        return emailRegex.MatchString(email)
+}</span>
+
+func ValidateForm(form models.FormData) error <span class="cov8" title="1">{
+        if strings.TrimSpace(form.Name) == "" </span><span class="cov8" title="1">{
+                return fmt.Errorf("name is required")
+        }</span>
+
+        <span class="cov8" title="1">if strings.TrimSpace(form.Email) == "" </span><span class="cov8" title="1">{
+                return fmt.Errorf("email is required")
+        }</span>
+
+        <span class="cov8" title="1">if !ValidateEmail(form.Email) </span><span class="cov8" title="1">{
+                return fmt.Errorf("email not valid")
+        }</span>
+
+        <span class="cov8" title="1">if len(strings.TrimSpace(form.Message)) &lt; 300 </span><span class="cov8" title="1">{
+                return fmt.Errorf("message not valid")
+        }</span>
+
+        <span class="cov8" title="1">return nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">package main
+
+import (
+        "log"
+        "net/http"
+
+        "formfling/internal/config"
+        "formfling/internal/handlers"
+        "formfling/internal/middleware"
+        "formfling/internal/services"
+
+        "github.com/gorilla/mux"
+)
+
+func main() <span class="cov0" title="0">{
+        // Load configuration
+        cfg := config.Load()
+
+        // Validate required environment variables
+        if cfg.SMTPUsername == "" || cfg.SMTPPassword == "" </span><span class="cov0" title="0">{
+                log.Fatal("SMTP_USERNAME and SMTP_PASSWORD are required")
+        }</span>
+        <span class="cov0" title="0">if cfg.FromEmail == "" || cfg.ToEmail == "" </span><span class="cov0" title="0">{
+                log.Fatal("FROM_EMAIL and TO_EMAIL are required")
+        }</span>
+
+        // Initialize services
+        <span class="cov0" title="0">emailService := services.NewEmailService(cfg)
+        recaptchaService := services.NewRecaptchaService(cfg)
+
+        // Log reCAPTCHA status
+        if cfg.RecaptchaEnabled </span><span class="cov0" title="0">{
+                log.Printf("reCAPTCHA v3 enabled (min score: %.2f, action: %s)",
+                        cfg.RecaptchaMinScore, cfg.RecaptchaAction)
+        }</span> else<span class="cov0" title="0"> {
+                log.Printf("reCAPTCHA v3 disabled (no secret key provided)")
+        }</span>
+
+        // Setup handlers
+        <span class="cov0" title="0">submitHandler := handlers.NewSubmitHandler(cfg, emailService, recaptchaService)
+        healthHandler := handlers.NewHealthHandler()
+        statusHandler := handlers.NewStatusHandler(cfg)
+
+        // Setup router
+        r := mux.NewRouter()
+        r.Use(middleware.CORS(cfg))
+
+        r.HandleFunc("/submit", submitHandler.Handle).Methods("POST", "OPTIONS")
+        r.HandleFunc("/health", healthHandler.Handle).Methods("GET")
+        r.HandleFunc("/status", statusHandler.Handle).Methods("GET")
+
+        if cfg.EnableTestForm </span><span class="cov0" title="0">{
+                testFormHandler := handlers.NewTestFormHandler(cfg)
+                r.HandleFunc("/test_form", testFormHandler.Handle).Methods("GET")
+        }</span>
+
+        // Static file serving
+        <span class="cov0" title="0">r.PathPrefix("/").Handler(http.FileServer(http.Dir("./web/static/")))
+
+        log.Printf("FormFling server starting on port %s", cfg.Port)
+        log.Printf("Allowed origins: %v", cfg.AllowedOrigins)
+
+        if err := http.ListenAndServe(":"+cfg.Port, r); err != nil </span><span class="cov0" title="0">{
+                log.Fatal("Server failed to start:", err)
+        }</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>
